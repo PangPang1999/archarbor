@@ -495,3 +495,127 @@ export function parseArc(
   };
   return { ...tree, stats: computeStats(tree) };
 }
+
+/** Structural facts about the sidebar files: field names and counts only, never contents. */
+export interface SidebarShape {
+  containers: { kind: "array" | "object" | "missing"; count: number };
+  mainContainer: { index: number; keys: string[] } | null;
+  items: ListShape;
+  spaces: ListShape;
+  pinnedLists: number;
+  unpinnedLists: number;
+  favoriteLists: number;
+  archive: { entries: number; reasons: Record<string, number> } | null;
+}
+
+interface ListShape {
+  kind: "pairs" | "objects" | "object" | "missing";
+  count: number;
+  keys: string[];
+}
+
+function describeList(raw: unknown): ListShape & { objs: Obj[] } {
+  if (Array.isArray(raw)) {
+    if (raw.length > 0 && isId(raw[0])) {
+      const objs: Obj[] = [];
+      for (let i = 1; i < raw.length; i += 2) {
+        if (isObj(raw[i])) objs.push(raw[i]);
+      }
+      return { kind: "pairs", count: objs.length, objs, keys: keyUnion(objs) };
+    }
+    const objs = raw.filter(isObj);
+    return { kind: "objects", count: objs.length, objs, keys: keyUnion(objs) };
+  }
+  if (isObj(raw)) {
+    const objs = Object.values(raw).filter(isObj);
+    return { kind: "object", count: objs.length, objs, keys: keyUnion(objs) };
+  }
+  return { kind: "missing", count: 0, objs: [], keys: [] };
+}
+
+function keyUnion(objs: Obj[]): string[] {
+  const keys = new Set<string>();
+  for (const obj of objs.slice(0, 200)) {
+    for (const key of Object.keys(obj)) keys.add(key);
+  }
+  return [...keys].sort();
+}
+
+function archiveSummary(archiveJson: unknown | null): SidebarShape["archive"] {
+  if (!isObj(archiveJson) || !("items" in archiveJson)) return null;
+  const entries = describeList(archiveJson.items).objs;
+  // Unknown reasons are folded into "other" so nothing from the file is echoed verbatim.
+  const reasons: Record<string, number> = {};
+  for (const entry of entries) {
+    const reason = entry.reason === "auto" || entry.reason === "manual"
+      ? entry.reason
+      : "other";
+    reasons[reason] = (reasons[reason] ?? 0) + 1;
+  }
+  return { entries: entries.length, reasons };
+}
+
+/** Safe to paste into a bug report: names of fields and how many of each, nothing else. */
+export function describeShape(
+  sidebarJson: unknown,
+  archiveJson: unknown | null,
+): SidebarShape {
+  const root = isObj(sidebarJson) ? sidebarJson : {};
+  const sidebar = isObj(root.sidebar) ? root.sidebar : root;
+  const list: Obj[] = Array.isArray(sidebar.containers)
+    ? sidebar.containers.filter(isObj)
+    : isObj(sidebar.containers)
+    ? Object.values(sidebar.containers).filter(isObj)
+    : [];
+  const containers: SidebarShape["containers"] =
+    Array.isArray(sidebar.containers)
+      ? { kind: "array", count: list.length }
+      : isObj(sidebar.containers)
+      ? { kind: "object", count: list.length }
+      : { kind: "missing", count: 0 };
+  const archive = archiveSummary(archiveJson);
+  const main = findMainContainer(sidebar.containers);
+  if (!main) {
+    return {
+      containers,
+      mainContainer: null,
+      items: { kind: "missing", count: 0, keys: [] },
+      spaces: { kind: "missing", count: 0, keys: [] },
+      pinnedLists: 0,
+      unpinnedLists: 0,
+      favoriteLists: 0,
+      archive,
+    };
+  }
+  const items = describeList(main.items);
+  const spaces = describeList(main.spaces);
+  let pinnedLists = 0;
+  let unpinnedLists = 0;
+  for (const space of spaces.objs) {
+    const lists = spaceContainers(space);
+    pinnedLists += lists.pinned.length;
+    unpinnedLists += lists.unpinned.length;
+  }
+  const top = Array.isArray(main.topAppsContainerIDs)
+    ? main.topAppsContainerIDs
+    : Array.isArray(main.topAppContainerIDs)
+    ? main.topAppContainerIDs
+    : [];
+  let favoriteLists = 0;
+  for (let i = 1; i < top.length; i += 2) {
+    if (typeof top[i] === "string") favoriteLists++;
+  }
+  return {
+    containers,
+    mainContainer: {
+      index: list.indexOf(main),
+      keys: Object.keys(main).sort(),
+    },
+    items: { kind: items.kind, count: items.count, keys: items.keys },
+    spaces: { kind: spaces.kind, count: spaces.count, keys: spaces.keys },
+    pinnedLists,
+    unpinnedLists,
+    favoriteLists,
+    archive,
+  };
+}

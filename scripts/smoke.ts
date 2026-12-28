@@ -456,6 +456,47 @@ try {
     await process.status;
   }
 
+  console.log("\n# doctor");
+  const doc = await run(["doctor", "--arc-dir", current]);
+  check(
+    "doctor reports shapes and counts",
+    doc.code === 0 && /items\s+alternating pairs \(19\)/.test(doc.out) &&
+      /spaces\s+alternating pairs \(2\)/.test(doc.out) &&
+      /auto 4 · manual 1/.test(doc.out) &&
+      /Parse: ok · 2 spaces · 12 links/.test(doc.out),
+    doc.out,
+  );
+  check(
+    "doctor prints no space name, link, title or host",
+    !/example\.(com|org)|Alpha|Zeta|Mail|Orphan|Work|Personal/.test(doc.out),
+    doc.out,
+  );
+  const docLegacy = await run(["doctor", "--arc-dir", legacy]);
+  check(
+    "doctor describes the legacy shape",
+    docLegacy.code === 0 && /items\s+object list \(5\)/.test(docLegacy.out) &&
+      /parentID/.test(docLegacy.out),
+    docLegacy.out,
+  );
+  const badShape = join(tmp, "doctor-bad");
+  mkdirSync(badShape, { recursive: true });
+  await Deno.writeTextFile(
+    join(badShape, "StorableSidebar.json"),
+    JSON.stringify({ hello: "world" }),
+  );
+  const docBad = await run(["doctor", "--arc-dir", badShape]);
+  check(
+    "doctor explains an unreadable file",
+    docBad.code === 1 && /Parse: FAILED/.test(docBad.out) &&
+      /Unrecognized StorableSidebar.json/.test(docBad.out),
+    docBad.out,
+  );
+  const docNone = await run(["doctor", "--arc-dir", join(tmp, "nothing-here")]);
+  check(
+    "doctor without Arc data exits 1",
+    docNone.code === 1 && /not found/.test(docNone.out),
+  );
+
   console.log("\n# errors");
   const missing = await run(["scan", "--arc-dir", join(tmp, "does-not-exist")]);
   check(

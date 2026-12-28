@@ -1,10 +1,12 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { defaultRoots, locate } from "./detect.ts";
 import { exportAll } from "./export_all.ts";
-import { parseArc, UnrecognizedSidebarError } from "./parse.ts";
+import { DoctorInput, renderDoctor } from "./doctor.ts";
+import { describeShape, parseArc, UnrecognizedSidebarError } from "./parse.ts";
 import { serveUi } from "./serve.ts";
 import { renderStats } from "./summary.ts";
+import type { ArcLocation } from "./detect.ts";
 import type { ArcTree } from "./types.ts";
 
 const VERSION = "0.1.0";
@@ -13,12 +15,14 @@ const DEFAULT_PORT = 7373;
 const USAGE = `Harbor ${VERSION} — get your Arc browser data out, locally.
 
 USAGE
-  harbor scan   [--arc-dir DIR]
-  harbor export [--arc-dir DIR] [--out DIR] [--passwords] [--include-manual-archive]
-  harbor serve  [--arc-dir DIR] [--port N]
+  harbor scan    [--arc-dir DIR]
+  harbor export  [--arc-dir DIR] [--out DIR] [--passwords] [--include-manual-archive]
+  harbor serve   [--arc-dir DIR] [--port N]
+  harbor doctor  [--arc-dir DIR]
 
 COMMANDS
   scan    Report what is left of Arc on this computer. Writes nothing.
+  doctor  Describe Arc's files by field names and counts, for bug reports. Reveals no links.
   export  Write bookmarks (one HTML per space), CSV, Markdown, JSON and history.
   serve   Open a local page to browse and download each space.
 
@@ -117,6 +121,34 @@ function notFound(arcDir?: string): string {
   ].join("\n");
 }
 
+/** Describe the files even when parsing fails, so a report is possible either way. */
+function runDoctor(location: ArcLocation | null, arcDir?: string): number {
+  const input: DoctorInput = {
+    version: VERSION,
+    location,
+    lookedIn: arcDir ?? defaultRoots().join(", "),
+    shape: null,
+    tree: null,
+    error: null,
+  };
+  if (location) {
+    input.sidebarBytes = statSync(location.sidebar).size;
+    if (location.archive) input.archiveBytes = statSync(location.archive).size;
+    try {
+      const sidebar = JSON.parse(readFileSync(location.sidebar, "utf8"));
+      const archive = location.archive
+        ? JSON.parse(readFileSync(location.archive, "utf8"))
+        : null;
+      input.shape = describeShape(sidebar, archive);
+      input.tree = parseArc(sidebar, archive);
+    } catch (err) {
+      input.error = err instanceof Error ? err.message : String(err);
+    }
+  }
+  console.log(renderDoctor(input));
+  return input.tree ? 0 : 1;
+}
+
 function stamp(): string {
   return new Date().toISOString().replace(/:/g, "").replace(/\.\d+Z$/, "")
     .replace("T", "-");
@@ -132,7 +164,10 @@ async function main(argv: string[]): Promise<number> {
     console.log(VERSION);
     return 0;
   }
-  if (command !== "scan" && command !== "export" && command !== "serve") {
+  if (
+    command !== "scan" && command !== "export" && command !== "serve" &&
+    command !== "doctor"
+  ) {
     console.error(`Unknown command: ${command}\n\n${USAGE}`);
     return 2;
   }
@@ -144,6 +179,7 @@ async function main(argv: string[]): Promise<number> {
   const options = parsed.options;
 
   const location = locate(options.arcDir);
+  if (command === "doctor") return runDoctor(location, options.arcDir);
   if (!location) {
     console.error(notFound(options.arcDir));
     return 1;
