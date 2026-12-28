@@ -77,6 +77,8 @@ The command line does the same, and more:
 archarbor scan     # what is left on this machine; writes nothing
 archarbor export   # writes ./arc-export-<timestamp>/
 archarbor doctor   # field names and counts only; paste it in a bug report
+archarbor license  # does this computer have a license
+archarbor unlock --key KEY   # after buying one: check it with the store, remember it
 ```
 
 Options: `--out DIR`, `--passwords`, `--include-manual-archive`, `--arc-dir DIR`
@@ -132,6 +134,11 @@ leaves the machine. Databases (`History`, `Login Data`) are opened from a
 throwaway copy; Arc's originals are never written to. `doctor` prints field
 names and counts, never a Space name, link or title.
 
+While the licence store is not connected, the binary has no network permission
+at all. When it is, the only connection it will ever make is a licence check to
+the store (`live.dodopayments.com` or `api.polar.sh`): the key and a public
+organisation id, never a link, title or Space name.
+
 ## How it reads Arc
 
 `StorableSidebar.json` has shipped in two shapes; ArcHarbor handles both:
@@ -156,7 +163,7 @@ Be clear-eyed about what has and has not been checked:
 - **Verified** — `deno task smoke` assembles a fake Arc profile from `fixtures/`
   (all three shapes, nested folders, favorites, archive, a real encrypted
   `Login Data` SQLite file, a `History` file) and runs the CLI end to end
-  against it: 61 checks covering every output file, the local page (including
+  against it: 65 checks covering every output file, the local page (including
   that it refuses requests without the token), `doctor` and the error paths. It
   passes against the source and against the compiled macOS binaries.
 - **Not verified** — a real Arc profile. The fixtures are modelled on public
@@ -171,7 +178,9 @@ Be clear-eyed about what has and has not been checked:
 ## Price
 
 Free while in beta. Later: a one-time US$9 to unlock password export. Everything
-else stays free, and the source stays open under MIT.
+else stays free, and the source stays open under MIT. The check is a key that
+the binary sends to the store on `unlock`, and again after 30 days; a receipt is
+trusted offline for up to 90 days.
 
 ## Develop
 

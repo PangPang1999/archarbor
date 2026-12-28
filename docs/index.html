@@ -93,6 +93,7 @@
       <li><b>It is a tool that reads a file full of everywhere you have been, so it is built to stay put.</b> It opens Arc's files and writes to the folder you choose. That is the whole of it. The page you use it from exists only on <code>127.0.0.1</code> and only answers to the link the program printed — each run has its own random key — because that page can export saved passwords.</li>
       <li><b>Open source, MIT.</b> The whole program is a dozen small files. <a href="https://github.com/PangPang1999/archarbor/blob/main/src/parse.ts">The parser</a> is the part that touches your data; read it.</li>
       <li><b>Arc's own files are never modified.</b> The history and password databases are read from a throwaway copy.</li>
+      <li><b>It has no network permission.</b> This build cannot open a connection even if it wanted to. When paid licences arrive, the one exception will be the licence check: the key you bought, sent to the store — never a link, a title or a Space name.</li>
       <li><b>Check the download.</b> Every release ships <code>SHA256SUMS.txt</code>.</li>
       <li><b>Bug reports cannot leak your data.</b> <code>archarbor doctor</code> prints field names and counts only: never a Space name, a link or a page title.</li>
     </ul>

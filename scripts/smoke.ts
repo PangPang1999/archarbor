@@ -177,6 +177,7 @@ try {
   console.log("\n# scan");
   const scan = await run(["scan", "--arc-dir", current]);
   check("exit code 0", scan.code === 0, scan.err);
+  check("nothing is printed on stderr at startup", scan.err === "", scan.err);
   check(
     "reports 2 spaces, 12 links, 7 folders",
     /Spaces:\s+2/.test(scan.out) && /Links:\s+12/.test(scan.out) &&
@@ -555,6 +556,38 @@ try {
     docNone.code === 1 && /not found/.test(docNone.out),
   );
 
+  console.log("\n# license (beta: everything is free)");
+  const lic = await run(["license"]);
+  check(
+    "license: free during beta",
+    lic.code === 0 && lic.out.includes("Everything is free"),
+    lic.out + lic.err,
+  );
+  const unl = await run(["unlock", "--key", "SOME-KEY-1234"]);
+  check(
+    "unlock: nothing to unlock during beta",
+    unl.code === 0 && unl.out.includes("Nothing to unlock"),
+    unl.out + unl.err,
+  );
+  const noKey = await run(
+    [
+      "export",
+      "--arc-dir",
+      current,
+      "--out",
+      join(tmp, "pw-free"),
+      "--passwords",
+    ],
+    // The test secret keeps this off the real Keychain.
+    { ARCHARBOR_SAFE_STORAGE_PASSWORD: SECRET },
+  );
+  check(
+    "--passwords still works while free",
+    noKey.code === 0 &&
+      existsSync(join(tmp, "pw-free/passwords/Default/passwords.csv")),
+    noKey.out + noKey.err,
+  );
+
   console.log("\n# errors");
   const missing = await run(["scan", "--arc-dir", join(tmp, "does-not-exist")]);
   check(
@@ -583,7 +616,7 @@ try {
     bad.code === 1 && bad.err.includes("Unrecognized StorableSidebar.json"),
   );
   const version = await run(["--version"]);
-  check("--version", version.code === 0 && version.out.trim() === "0.1.0");
+  check("--version", version.code === 0 && version.out.trim() === "0.1.1");
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }
