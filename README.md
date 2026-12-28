@@ -1,4 +1,4 @@
-# Harbor
+# ArcHarbor
 
 **Get your Arc browser data back — Spaces, folders, pinned tabs, favorites and
 auto-archived tabs — as bookmarks any browser can import. Runs locally. Uploads
@@ -10,7 +10,7 @@ on your disk, though: as
 [the official FAQ](https://resources.arc.net/hc/en-us/articles/44413577819159-Arc-Sunset-Frequently-Asked-Questions)
 puts it, "Data stored on your device stays there."
 
-Harbor reads those files directly, without launching Arc.
+ArcHarbor reads those files directly, without launching Arc.
 
 ## Why another exporter?
 
@@ -18,17 +18,17 @@ Several free tools already turn Spaces into bookmarks HTML, and some do it well:
 the web tools ([ArcEscape](https://arcescape.com),
 [Browsevo](https://browsevo.com/arc-export),
 [arcaeologist](https://github.com/plainspace/arcaeologist)) keep titles, nested
-folders and one file per Space. Harbor does not claim to beat them at that.
+folders and one file per Space. ArcHarbor does not claim to beat them at that.
 
-Harbor is for everything around it:
+ArcHarbor is for everything around it:
 
-|                                             | Free scripts      | Web tools | Dia / Zen import | Harbor  |
-| ------------------------------------------- | ----------------- | --------- | ---------------- | ------- |
-| Spaces, folders, titles, one file per Space | some              | ✓         | ✓                | ✓       |
-| Browsing history, per profile               | one               | —         | Dia              | ✓       |
-| Saved passwords → CSV for _any_ browser     | one, unmaintained | —         | Dia only         | ✓ macOS |
-| Single binary, Windows + macOS, no Python   | —                 | n/a       | ✓                | ✓       |
-| Works offline, Arc not running              | ✓                 | ✓         | Dia only         | ✓       |
+|                                             | Free scripts      | Web tools | Dia / Zen import | ArcHarbor |
+| ------------------------------------------- | ----------------- | --------- | ---------------- | --------- |
+| Spaces, folders, titles, one file per Space | some              | ✓         | ✓                | ✓         |
+| Browsing history, per profile               | one               | —         | Dia              | ✓         |
+| Saved passwords → CSV for _any_ browser     | one, unmaintained | —         | Dia only         | ✓ macOS   |
+| Single binary, Windows + macOS, no Python   | —                 | n/a       | ✓                | ✓         |
+| Works offline, Arc not running              | ✓                 | ✓         | Dia only         | ✓         |
 
 The per-Space files matter because Chrome and Safari import only the **first**
 top-level folder of a bookmarks file — import one Space at a time there.
@@ -36,53 +36,55 @@ Firefox, Zen and Vivaldi take the whole file.
 
 ## Install
 
-Download the binary for your platform from `dist/` (or build it:
-`deno task build`), then run it. No dependencies, no installer.
+Download the binary for your platform from
+[Releases](https://github.com/PangPang1999/archarbor/releases), check it against
+`SHA256SUMS.txt`, and run it. No dependencies, no installer.
 
-```sh
-# macOS (Apple Silicon)
-./harbor scan
-
-# Windows
-.\harbor-x86_64-pc-windows-msvc.exe scan
-```
+| Platform                    | File                                    |
+| --------------------------- | --------------------------------------- |
+| macOS, Apple Silicon        | `archarbor`                             |
+| macOS, Intel                | `archarbor-x86_64-apple-darwin`         |
+| Windows, ARM                | `archarbor-aarch64-pc-windows-msvc.exe` |
+| Windows, Intel / AMD 64-bit | `archarbor-x86_64-pc-windows-msvc.exe`  |
 
 Or run from source with [Deno 2.9+](https://deno.com):
+`deno run -A src/main.ts scan`.
 
-```sh
-deno run -A src/main.ts scan
-```
+### The binaries are not signed
+
+Code signing costs $99 a year on macOS, so the first launch is blocked and you
+let it through by hand, once:
+
+- **macOS** — Gatekeeper refuses the file. Open _System Settings → Privacy &
+  Security_ and click **Open Anyway**. For a command-line binary the direct
+  route is `xattr -d com.apple.quarantine ./archarbor`.
+- **Windows** — SmartScreen says it protected your PC. Click **More info → Run
+  anyway**.
 
 ## Use
 
 ```sh
-harbor scan                                  # what is left on this machine; writes nothing
-harbor export                                # writes ./arc-export-<timestamp>/
-harbor export --out ~/Desktop/arc --passwords
-harbor serve                                 # http://127.0.0.1:7373 — browse and download per Space
+archarbor scan     # what is left on this machine; writes nothing
+archarbor export   # writes ./arc-export-<timestamp>/
+archarbor serve    # http://127.0.0.1:7373 — browse and download per Space
+archarbor doctor   # field names and counts only; paste it in a bug report
 ```
 
-Harbor finds Arc's folder by itself. If it lived somewhere else, point at the
-folder that holds `StorableSidebar.json`:
-
-```sh
-harbor export --arc-dir "~/Library/Application Support/Arc"
-```
-
-On Windows that folder is
-`%LOCALAPPDATA%\Packages\TheBrowserCompany.Arc_<id>\LocalCache\Local\Arc`.
+Options: `--out DIR`, `--passwords`, `--include-manual-archive`, `--arc-dir DIR`
+(if Arc lived somewhere other than the default folder — on Windows that is
+`%LOCALAPPDATA%\Packages\TheBrowserCompany.Arc_<id>\LocalCache\Local\Arc`).
 
 ## What you get
 
 ```
-bookmarks/all-spaces.html         every Space as a top-level folder
-bookmarks/per-space/01-work.html  one Space per file — for Chrome, Safari, Edge
-data/tabs.csv                     every link, flat
-data/tabs.md                      every link with its page title
-data/spaces.json                  the full tree
-history/<profile>/history.csv     browsing history, most visited first
-history/<profile>/top-sites.csv   the 100 most visited sites
-passwords/<profile>/passwords.csv only with --passwords
+bookmarks/all-spaces.html          every Space as a top-level folder
+bookmarks/per-space/01-work.html   one Space per file — for Chrome, Safari, Edge
+data/tabs.csv                      every link, flat
+data/tabs.md                       every link with its page title
+data/spaces.json                   the full tree
+history/<profile>/history.csv      browsing history, most visited first
+history/<profile>/top-sites.csv    the 100 most visited sites
+passwords/<profile>/passwords.csv  only with --passwords
 SUMMARY.txt
 ```
 
@@ -103,7 +105,7 @@ prompt. Prefer not to grant it? Copy that password from Keychain Access and pass
 it instead:
 
 ```sh
-HARBOR_ARC_SAFE_STORAGE_PASSWORD="<password>" harbor export --passwords
+ARCHARBOR_SAFE_STORAGE_PASSWORD="<password>" archarbor export --passwords
 ```
 
 The CSV is written with owner-only permissions. It is still plain text: import
@@ -112,14 +114,15 @@ does not attempt.
 
 ## Privacy
 
-Harbor reads Arc's files and writes to the output folder. That is all. `serve`
-binds to `127.0.0.1` only — the sidebar lists everything you ever had open, so
-it never leaves the machine. Databases (`History`, `Login Data`) are opened from
-a throwaway copy; Arc's originals are never written to.
+ArcHarbor reads Arc's files and writes to the output folder. That is all.
+`serve` binds to `127.0.0.1` only — the sidebar lists everything you ever had
+open, so it never leaves the machine. Databases (`History`, `Login Data`) are
+opened from a throwaway copy; Arc's originals are never written to. `doctor`
+prints field names and counts, never a Space name, link or title.
 
 ## How it reads Arc
 
-`StorableSidebar.json` has shipped in two shapes; Harbor handles both:
+`StorableSidebar.json` has shipped in two shapes; ArcHarbor handles both:
 
 - **current** — `sidebar.containers[n].items` and `.spaces` are alternating
   `[id, object, …]` arrays; children hang off `childrenIds`.
@@ -127,7 +130,9 @@ a throwaway copy; Arc's originals are never written to.
 
 Favorites come from `topAppsContainerIDs`, matched to Spaces by profile tag.
 `StorableArchiveItems.json` supplies auto-archived tabs (timestamps are
-Apple-epoch seconds). The structure was taken from three public parsers:
+Apple-epoch seconds). If neither shape is recognised, every link in the file is
+recovered in file order under a "Recovered links" Space rather than nothing. The
+structure was taken from three public parsers:
 [ivnvxd/arc-export](https://github.com/ivnvxd/arc-export),
 [plainspace/arcaeologist](https://github.com/plainspace/arcaeologist),
 [rafcabezas/arc2zen](https://github.com/rafcabezas/arc2zen).
@@ -137,27 +142,32 @@ Apple-epoch seconds). The structure was taken from three public parsers:
 Be clear-eyed about what has and has not been checked:
 
 - **Verified** — `deno task smoke` assembles a fake Arc profile from `fixtures/`
-  (both shapes, nested folders, favorites, archive, a real encrypted
+  (all three shapes, nested folders, favorites, archive, a real encrypted
   `Login Data` SQLite file, a `History` file) and runs the CLI end to end
-  against it: 49 checks covering every output file, the `serve` page, and the
-  error paths. It passes against the source and against the compiled macOS
-  binaries.
+  against it: 56 checks covering every output file, the `serve` page, `doctor`
+  and the error paths. It passes against the source and against the compiled
+  macOS binaries.
 - **Not verified** — a real Arc profile. The fixtures are modelled on public
-  parsers, not on a live machine. If your Arc build stored things differently,
-  `harbor scan` will say so rather than guess; please open an issue with the Arc
-  version you had.
+  parsers, not on a live machine. If your export looks wrong, run
+  `archarbor doctor` and open an issue with its output: it lists field names and
+  counts only, so it is safe to post.
 - **Not verified** — the Keychain step against a real "Arc Safe Storage" entry,
-  and the Windows build at runtime (it compiles; it has not been executed).
+  and the Windows builds at runtime (they compile; they have not been executed).
 - **Not recovered** — Easels and Boosts are only referenced by ID on disk;
   cookies are not exported.
+
+## Price
+
+Free while in beta. Later: a one-time US$9 to unlock password export. Everything
+else stays free, and the source stays open under MIT.
 
 ## Develop
 
 ```sh
 deno task check && deno task lint && deno task fmt:check
-deno task smoke                # end to end, from source
-HARBOR_BIN=dist/harbor deno task smoke   # against a compiled binary
-deno task build                # macOS binary for this machine; add --target for others
+deno task smoke                            # end to end, from source
+ARCHARBOR_BIN=dist/archarbor deno task smoke   # against a compiled binary
+deno task package                          # all four binaries + SHA256SUMS.txt
 ```
 
 ## License

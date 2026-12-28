@@ -61,7 +61,7 @@ function page(location: ArcLocation, tree: ArcTree): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harbor — Arc export</title>
+<title>ArcHarbor — Arc export</title>
 <style>${STYLE}</style>
 </head>
 <body>

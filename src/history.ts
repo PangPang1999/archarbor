@@ -39,7 +39,7 @@ export function openCopy<T>(
   copiedName: string,
   use: (copy: string) => T,
 ): T {
-  const dir = mkdtempSync(join(tmpdir(), "harbor-"));
+  const dir = mkdtempSync(join(tmpdir(), "archarbor-"));
   try {
     const copy = join(dir, copiedName);
     copyFileSync(source, copy);

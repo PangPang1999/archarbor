@@ -12,13 +12,13 @@ import type { ArcTree } from "./types.ts";
 const VERSION = "0.1.0";
 const DEFAULT_PORT = 7373;
 
-const USAGE = `Harbor ${VERSION} — get your Arc browser data out, locally.
+const USAGE = `ArcHarbor ${VERSION} — get your Arc browser data out, locally.
 
 USAGE
-  harbor scan    [--arc-dir DIR]
-  harbor export  [--arc-dir DIR] [--out DIR] [--passwords] [--include-manual-archive]
-  harbor serve   [--arc-dir DIR] [--port N]
-  harbor doctor  [--arc-dir DIR]
+  archarbor scan    [--arc-dir DIR]
+  archarbor export  [--arc-dir DIR] [--out DIR] [--passwords] [--include-manual-archive]
+  archarbor serve   [--arc-dir DIR] [--port N]
+  archarbor doctor  [--arc-dir DIR]
 
 COMMANDS
   scan    Report what is left of Arc on this computer. Writes nothing.
@@ -35,7 +35,7 @@ OPTIONS
   -h, --help                 Show this help.
   -V, --version              Show the version.
 
-Arc was sunset on 2026-12-22. Its files stay on your disk; Harbor reads them
+Arc was sunset on 2026-12-22. Its files stay on your disk; ArcHarbor reads them
 without launching Arc and never uploads anything.`;
 
 interface Options {
@@ -115,7 +115,7 @@ function notFound(arcDir?: string): string {
     "No Arc data found. Looked in:",
     `  ${looked}`,
     "",
-    "Point Harbor at the folder that holds StorableSidebar.json with --arc-dir.",
+    "Point ArcHarbor at the folder that holds StorableSidebar.json with --arc-dir.",
     "  macOS:   ~/Library/Application Support/Arc",
     "  Windows: %LOCALAPPDATA%\\Packages\\TheBrowserCompany.Arc_<id>\\LocalCache\\Local\\Arc",
   ].join("\n");

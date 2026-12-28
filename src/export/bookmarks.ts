@@ -53,7 +53,7 @@ export function bookmarksHtml(
 ): string {
   const lines = [
     "<!DOCTYPE NETSCAPE-Bookmark-file-1>",
-    "<!-- Exported by Harbor from Arc browser data. -->",
+    "<!-- Exported by ArcHarbor from Arc browser data. -->",
     '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
     `<TITLE>${escText(documentTitle)}</TITLE>`,
     `<H1>${escText(documentTitle)}</H1>`,

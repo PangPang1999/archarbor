@@ -20,7 +20,7 @@ export function tabsMarkdown(tree: ArcTree, exportedAt: Date): string {
   const out = [
     "# Arc export",
     "",
-    `${tree.stats.spaces} space(s), ${tree.stats.tabs} link(s). Exported by Harbor on ${
+    `${tree.stats.spaces} space(s), ${tree.stats.tabs} link(s). Exported by ArcHarbor on ${
       exportedAt.toISOString().slice(0, 10)
     }.`,
     "",

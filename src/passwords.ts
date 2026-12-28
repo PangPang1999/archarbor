@@ -13,7 +13,7 @@ export interface LoginRow {
 /** Keychain service Arc uses for its Chromium "Safe Storage" secret. */
 export const SAFE_STORAGE_SERVICE = "Arc Safe Storage";
 /** Lets you paste the secret from Keychain Access instead of granting the `security` tool access. */
-export const SAFE_STORAGE_PASSWORD_ENV = "HARBOR_ARC_SAFE_STORAGE_PASSWORD";
+export const SAFE_STORAGE_PASSWORD_ENV = "ARCHARBOR_SAFE_STORAGE_PASSWORD";
 
 /** Ask the macOS Keychain for Arc's Safe Storage secret. macOS shows one permission prompt. */
 export async function readSafeStoragePassword(

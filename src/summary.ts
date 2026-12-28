@@ -17,7 +17,7 @@ export function renderSummary(
 ): string {
   const s = tree.stats;
   const lines = [
-    "Harbor - Arc data export",
+    "ArcHarbor - Arc data export",
     `Exported: ${exportedAt.toISOString()}`,
     `Source:   ${location.root}`,
     "",
@@ -57,7 +57,7 @@ export function renderSummary(
   if (warnings.length) {
     lines.push("Warnings", ...warnings.map((w) => `  - ${w}`), "");
   }
-  lines.push("Harbor reads Arc's local files only; nothing was uploaded.");
+  lines.push("ArcHarbor reads Arc's local files only; nothing was uploaded.");
   return lines.join("\n") + "\n";
 }
 

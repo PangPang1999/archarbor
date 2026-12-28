@@ -1,7 +1,7 @@
 // End-to-end check: assembles a fake Arc profile from the fixtures, runs the CLI
 // against it the way a user would, and asserts on what it writes.
 //   deno task smoke                 (runs from source)
-//   HARBOR_BIN=dist/harbor deno task smoke   (runs a compiled binary)
+//   ARCHARBOR_BIN=dist/archarbor deno task smoke   (runs a compiled binary)
 import { DatabaseSync } from "node:sqlite";
 import {
   copyFileSync,
@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const SECRET = "harbor-test-secret";
+const SECRET = "archarbor-test-secret";
 const PLAIN_PASSWORD = "s3cret-pw";
 const CHROMIUM_OFFSET_US = 11644473600000000n;
 
@@ -31,7 +31,7 @@ function check(name: string, ok: boolean, detail = "") {
 }
 
 async function run(args: string[], env: Record<string, string> = {}) {
-  const bin = Deno.env.get("HARBOR_BIN");
+  const bin = Deno.env.get("ARCHARBOR_BIN");
   const command = new Deno.Command(bin ?? "deno", {
     args: bin ? args : ["run", "-A", join(ROOT, "src/main.ts"), ...args],
     env,
@@ -150,7 +150,7 @@ async function buildProfile(
     await encryptLikeChromium(PLAIN_PASSWORD),
     chromiumTime("2026-06-01T09:00:00Z"),
   );
-  // A blob with a prefix Harbor does not handle must come through as blank, not as garbage.
+  // A blob with a prefix ArcHarbor does not handle must come through as blank, not as garbage.
   login.run(
     "https://other.example.com",
     "bob",
@@ -164,7 +164,7 @@ const read = (path: string) => readFileSync(path, "utf8");
 const lines = (path: string) =>
   read(path).split(/\r?\n/).filter((l) => l.length > 0);
 
-const tmp = mkdtempSync(join(tmpdir(), "harbor-smoke-"));
+const tmp = mkdtempSync(join(tmpdir(), "archarbor-smoke-"));
 try {
   const current = join(tmp, "current");
   const legacy = join(tmp, "legacy");
@@ -197,7 +197,7 @@ try {
     "--out",
     out,
     "--passwords",
-  ], { HARBOR_ARC_SAFE_STORAGE_PASSWORD: SECRET });
+  ], { ARCHARBOR_SAFE_STORAGE_PASSWORD: SECRET });
   check("exit code 0", exp.code === 0, exp.err);
   const all = read(join(out, "bookmarks/all-spaces.html"));
   check(
@@ -420,14 +420,14 @@ try {
   );
   check(
     "unknown layout warns and points at doctor",
-    unk.err.includes("not one Harbor recognises") &&
-      unk.err.includes("harbor doctor"),
+    unk.err.includes("not one ArcHarbor recognises") &&
+      unk.err.includes("archarbor doctor"),
     unk.err,
   );
 
   console.log("\n# serve");
   {
-    const bin = Deno.env.get("HARBOR_BIN");
+    const bin = Deno.env.get("ARCHARBOR_BIN");
     const server = new Deno.Command(bin ?? "deno", {
       args: bin ? ["serve", "--arc-dir", current, "--port", "0"] : [
         "run",

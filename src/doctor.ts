@@ -39,7 +39,7 @@ function maskHome(path: string): string {
 export function renderDoctor(input: DoctorInput): string {
   const { location, shape, tree } = input;
   const lines = [
-    `Harbor ${input.version} doctor · ${Deno.build.os}/${Deno.build.arch}`,
+    `ArcHarbor ${input.version} doctor · ${Deno.build.os}/${Deno.build.arch}`,
   ];
   if (!location) {
     lines.push(

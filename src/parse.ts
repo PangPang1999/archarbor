@@ -448,7 +448,7 @@ export function parseArc(
     if (salvaged.length > 0) {
       salvageMode = true;
       warnings.push(
-        "This layout is not one Harbor recognises. Every link in the file was recovered in file order, without folders. Please run `harbor doctor` and report it.",
+        "This layout is not one ArcHarbor recognises. Every link in the file was recovered in file order, without folders. Please run `archarbor doctor` and report it.",
       );
       spaces.push({
         id: "recovered",
