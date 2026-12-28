@@ -404,10 +404,11 @@ try {
   console.log("\n# export (unrecognised layout)");
   const unknownOut = join(tmp, "unknown-out");
   const unk = await run(["export", "--arc-dir", unknown, "--out", unknownOut]);
-  const recovered = join(
-    unknownOut,
-    "bookmarks/per-space/01-recovered-links.html",
-  );
+  const perSpaceDir = join(unknownOut, "bookmarks/per-space");
+  const recoveredName = [...Deno.readDirSync(perSpaceDir)]
+    .map((e) => e.name)
+    .find((n) => n.endsWith("recovered-links.html"));
+  const recovered = recoveredName ? join(perSpaceDir, recoveredName) : "";
   check(
     "unknown layout still recovers every link, deduplicated, in file order",
     unk.code === 0 && existsSync(recovered) &&
