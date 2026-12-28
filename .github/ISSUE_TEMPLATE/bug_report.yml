@@ -1,0 +1,50 @@
+name: Export looks wrong
+description: Something is missing, out of order, or ArcHarbor refuses to run on your machine
+title: "[doctor report] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Run `archarbor doctor` and paste its output below. It prints field names and counts only — never a Space name, a link or a page title — so it is safe to post as-is.
+
+        The more machines report in, the faster ArcHarbor learns the layouts it does not know yet. Thank you.
+  - type: input
+    id: version
+    attributes:
+      label: ArcHarbor version
+      description: The output of `archarbor --version`
+      placeholder: 0.1.1
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS, Apple Silicon
+        - macOS, Intel
+        - Windows, x64
+        - Windows, ARM
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: arc-version
+    attributes:
+      label: Last Arc version you had installed, if you know it
+      placeholder: e.g. the version shown in Arc → About Arc
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `archarbor doctor`
+      description: Paste it exactly as printed. Your home folder is already masked.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong
+      description: What is missing or wrong, and what you expected instead. Please describe your links and Spaces in general terms rather than pasting them.
+    validations:
+      required: true
