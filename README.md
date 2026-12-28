@@ -188,6 +188,12 @@ else stays free, and the source stays open under MIT. The check is a key that
 the binary sends to the store on `unlock`, and again after 30 days; a receipt is
 trusted offline for up to 90 days.
 
+On the website:
+[terms of service](https://pangpang1999.github.io/archarbor/terms.html), the
+[refund policy](https://pangpang1999.github.io/archarbor/refunds.html) (14 days,
+no questions asked) and the
+[privacy policy](https://pangpang1999.github.io/archarbor/privacy.html).
+
 ## Develop
 
 ```sh
