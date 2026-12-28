@@ -134,9 +134,11 @@ leaves the machine. Databases (`History`, `Login Data`) are opened from a
 throwaway copy; Arc's originals are never written to. `doctor` prints field
 names and counts, never a Space name, link or title.
 
-While the licence store is not connected, the binary has no network permission
-at all. When it is, the only connection it will ever make is a licence check to
-the store (`live.dodopayments.com` or `api.polar.sh`): the key and a public
+The binaries' network permission covers the loopback interface only, for the
+local page (`--allow-net=127.0.0.1,localhost` in `deno.json`): this build cannot
+open a connection to the internet. When a licence store is connected, its one
+address will be added to that list and named in the release notes, and the only
+connection the program makes will be the licence check: the key and a public
 organisation id, never a link, title or Space name.
 
 ## How it reads Arc
@@ -166,6 +168,10 @@ Be clear-eyed about what has and has not been checked:
   against it: 65 checks covering every output file, the local page (including
   that it refuses requests without the token), `doctor` and the error paths. It
   passes against the source and against the compiled macOS binaries.
+- **Verified** — what the binaries may reach. `deno task package` ends by
+  reading the permission list Deno embeds in each of the four binaries and
+  refusing anything but loopback (`scripts/permissions.ts`). The claim above is
+  checked there, on every build.
 - **Not verified** — a real Arc profile. The fixtures are modelled on public
   parsers, not on a live machine. If your export looks wrong, run
   `archarbor doctor` and open an issue with its output: it lists field names and
@@ -188,7 +194,7 @@ trusted offline for up to 90 days.
 deno task check && deno task lint && deno task fmt:check
 deno task smoke                            # end to end, from source
 ARCHARBOR_BIN=dist/archarbor deno task smoke   # against a compiled binary
-deno task package                          # all four binaries + SHA256SUMS.txt
+deno task package                          # all four binaries + SHA256SUMS.txt, then their permissions
 ```
 
 ## License

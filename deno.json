@@ -1,15 +1,15 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "lock": false,
   "tasks": {
-    "check": "deno check src/main.ts scripts/smoke.ts scripts/checksums.ts",
+    "check": "deno check src/main.ts scripts/smoke.ts scripts/checksums.ts scripts/permissions.ts",
     "lint": "deno lint",
     "fmt": "deno fmt",
     "fmt:check": "deno fmt --check",
     "smoke": "deno run -A scripts/smoke.ts",
-    "build": "deno compile --allow-read --allow-write --allow-env --allow-net=127.0.0.1,localhost,live.dodopayments.com,api.polar.sh --allow-run=security,open --output dist/archarbor src/main.ts",
-    "build:all": "deno task build && deno compile --target x86_64-apple-darwin --allow-read --allow-write --allow-env --allow-net=127.0.0.1,localhost,live.dodopayments.com,api.polar.sh --allow-run=security,open --output dist/archarbor-x86_64-apple-darwin src/main.ts && deno compile --target aarch64-pc-windows-msvc --allow-read --allow-write --allow-env --allow-net=127.0.0.1,localhost,live.dodopayments.com,api.polar.sh --allow-run=security,cmd --output dist/archarbor-aarch64-pc-windows-msvc.exe src/main.ts && deno compile --target x86_64-pc-windows-msvc --allow-read --allow-write --allow-env --allow-net=127.0.0.1,localhost,live.dodopayments.com,api.polar.sh --allow-run=security,cmd --output dist/archarbor-x86_64-pc-windows-msvc.exe src/main.ts",
-    "package": "rm -rf dist && deno task build:all && deno run --allow-read=dist --allow-write=dist scripts/checksums.ts"
+    "build": "deno compile --allow-read --allow-write --allow-env --allow-net=127.0.0.1,localhost --allow-run=security,open --output dist/archarbor src/main.ts",
+    "build:all": "deno task build && deno compile --target x86_64-apple-darwin --allow-read --allow-write --allow-env --allow-net=127.0.0.1,localhost --allow-run=security,open --output dist/archarbor-x86_64-apple-darwin src/main.ts && deno compile --target aarch64-pc-windows-msvc --allow-read --allow-write --allow-env --allow-net=127.0.0.1,localhost --allow-run=security,cmd --output dist/archarbor-aarch64-pc-windows-msvc.exe src/main.ts && deno compile --target x86_64-pc-windows-msvc --allow-read --allow-write --allow-env --allow-net=127.0.0.1,localhost --allow-run=security,cmd --output dist/archarbor-x86_64-pc-windows-msvc.exe src/main.ts",
+    "package": "rm -rf dist && deno task build:all && deno run --allow-read=dist --allow-write=dist scripts/checksums.ts && deno run --allow-read=dist,deno.json,src/store.ts scripts/permissions.ts"
   },
   "fmt": {
     "exclude": [

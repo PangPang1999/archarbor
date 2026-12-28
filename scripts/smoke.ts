@@ -14,6 +14,7 @@ import {
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import manifest from "../deno.json" with { type: "json" };
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SECRET = "archarbor-test-secret";
@@ -616,7 +617,10 @@ try {
     bad.code === 1 && bad.err.includes("Unrecognized StorableSidebar.json"),
   );
   const version = await run(["--version"]);
-  check("--version", version.code === 0 && version.out.trim() === "0.1.1");
+  check(
+    "--version",
+    version.code === 0 && version.out.trim() === manifest.version,
+  );
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

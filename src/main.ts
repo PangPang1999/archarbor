@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import manifest from "../deno.json" with { type: "json" };
 import { defaultRoots, homeDir, locate } from "./detect.ts";
 import { exportAll } from "./export_all.ts";
 import { DoctorInput, renderDoctor } from "./doctor.ts";
@@ -11,7 +12,8 @@ import { renderStats } from "./summary.ts";
 import type { ArcLocation } from "./detect.ts";
 import type { ArcTree } from "./types.ts";
 
-const VERSION = "0.1.1";
+// Single source of truth: the version lives in deno.json and is baked in at compile time.
+const VERSION: string = manifest.version;
 const DEFAULT_PORT = 7373;
 
 const USAGE = `ArcHarbor ${VERSION} — get your Arc browser data out, locally.
