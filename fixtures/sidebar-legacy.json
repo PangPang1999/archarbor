@@ -1,0 +1,68 @@
+{
+  "sidebar": {
+    "containers": [
+      { "global": { "_0": {} } },
+      {
+        "spaces": [
+          {
+            "title": "Reading",
+            "newContainerIDs": [
+              { "pinned": {} },
+              "c-reading",
+              { "unpinned": {} },
+              "c-reading-open"
+            ]
+          },
+          { "title": "", "newContainerIDs": [{ "pinned": {} }, "c-untitled"] }
+        ],
+        "items": [
+          {
+            "id": "i1",
+            "parentID": "c-reading",
+            "title": null,
+            "data": {
+              "tab": {
+                "savedURL": "https://example.net/one",
+                "savedTitle": "One"
+              }
+            }
+          },
+          { "id": "i2", "parentID": "c-reading", "title": "Sub", "data": {} },
+          {
+            "id": "i3",
+            "parentID": "i2",
+            "title": null,
+            "data": {
+              "tab": {
+                "savedURL": "https://example.net/two",
+                "savedTitle": "Two"
+              }
+            }
+          },
+          {
+            "id": "i4",
+            "parentID": "c-reading-open",
+            "title": null,
+            "data": {
+              "tab": {
+                "savedURL": "https://example.net/three",
+                "savedTitle": "Three"
+              }
+            }
+          },
+          {
+            "id": "i5",
+            "parentID": "c-untitled",
+            "title": null,
+            "data": {
+              "tab": {
+                "savedURL": "https://example.net/four",
+                "savedTitle": "Four"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

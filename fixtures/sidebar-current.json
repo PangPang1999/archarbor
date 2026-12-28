@@ -1,0 +1,169 @@
+{
+  "sidebar": {
+    "containers": [
+      { "someTopLevelKey": { "_0": {} } },
+      {
+        "topAppsContainerIDs": [
+          { "default": true },
+          "fav-default",
+          {
+            "custom": {
+              "_0": {
+                "machineID": "MACHINE-B",
+                "directoryBasename": "Profile 2"
+              }
+            }
+          },
+          "fav-custom-b"
+        ],
+        "spaces": [
+          "space-work",
+          {
+            "title": "Work",
+            "containerIDs": [
+              { "pinned": {} },
+              "work-pinned",
+              { "unpinned": { "_0": { "shared": {} } } },
+              "work-open"
+            ],
+            "customInfo": { "iconType": { "emoji_v2": "💼" } },
+            "profile": { "default": true }
+          },
+          "space-personal",
+          {
+            "title": "Personal",
+            "containerIDs": [
+              "pinned",
+              "personal-pinned",
+              "unpinned",
+              "personal-open"
+            ],
+            "customInfo": { "iconType": { "emoji_v2": "🏠" } },
+            "profile": {
+              "custom": {
+                "_0": {
+                  "machineID": "MACHINE-A",
+                  "directoryBasename": "Profile 1"
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          "work-pinned",
+          { "childrenIds": ["t1", "t2", "folder-docs"] },
+          "t1",
+          {
+            "childrenIds": [],
+            "data": {
+              "tab": {
+                "savedURL": "https://example.com/alpha",
+                "savedTitle": "Alpha",
+                "timeLastActiveAt": 780000000
+              }
+            }
+          },
+          "t2",
+          {
+            "childrenIds": [],
+            "title": "",
+            "data": {
+              "tab": {
+                "savedURL": "https://example.com/beta",
+                "savedTitle": "Beta <b>bold</b> & \"stuff\""
+              }
+            }
+          },
+          "folder-docs",
+          { "title": "Docs", "childrenIds": ["t3", "folder-nested"] },
+          "t3",
+          {
+            "data": {
+              "tab": {
+                "savedURL": "https://example.com/gamma.pdf",
+                "savedTitle": "Gamma PDF"
+              }
+            }
+          },
+          "folder-nested",
+          { "title": "2026", "childrenIds": ["t4", "folder-empty"] },
+          "t4",
+          {
+            "data": {
+              "tab": {
+                "savedURL": "arc://internal/settings",
+                "savedTitle": "Arc internal"
+              }
+            }
+          },
+          "folder-empty",
+          { "title": "Empty folder", "childrenIds": [] },
+          "work-open",
+          { "childrenIds": ["t5", "t6"] },
+          "t5",
+          {
+            "data": {
+              "tab": {
+                "savedURL": "https://example.com/delta",
+                "savedTitle": "Delta (open)"
+              }
+            }
+          },
+          "t6",
+          {
+            "data": {
+              "tab": {
+                "savedURL": "https://example.com/alpha",
+                "savedTitle": "Alpha again (dup)"
+              }
+            }
+          },
+          "personal-pinned",
+          { "childrenIds": ["t7"] },
+          "t7",
+          {
+            "data": {
+              "tab": {
+                "savedURL": "https://example.org/zeta",
+                "savedTitle": "Zeta"
+              }
+            }
+          },
+          "personal-open",
+          { "childrenIds": [] },
+          "fav-default",
+          { "childrenIds": ["f1", "f2"] },
+          "f1",
+          {
+            "data": {
+              "tab": {
+                "savedURL": "https://mail.example.com",
+                "savedTitle": "Mail"
+              }
+            }
+          },
+          "f2",
+          {
+            "data": {
+              "tab": {
+                "savedURL": "https://calendar.example.com",
+                "savedTitle": "Calendar"
+              }
+            }
+          },
+          "fav-custom-b",
+          { "childrenIds": ["f3"] },
+          "f3",
+          {
+            "data": {
+              "tab": {
+                "savedURL": "https://orphan.example.com",
+                "savedTitle": "Orphan favorite"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

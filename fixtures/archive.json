@@ -1,0 +1,75 @@
+{
+  "items": [
+    "a1",
+    {
+      "reason": "auto",
+      "sidebarItem": {
+        "data": {
+          "tab": {
+            "savedURL": "https://example.com/arch-1",
+            "savedTitle": "Archived One"
+          }
+        }
+      },
+      "archivedAt": 815000000,
+      "source": { "space": { "_0": "space-work" } }
+    },
+    "a2",
+    {
+      "reason": "auto",
+      "sidebarItem": {
+        "title": "Archived Two",
+        "data": {
+          "tab": {
+            "savedURL": "https://example.com/arch-2",
+            "savedTitle": "ignored title"
+          }
+        }
+      },
+      "archivedAt": 820000000,
+      "source": { "space": { "_0": "space-work" } }
+    },
+    "a3",
+    {
+      "reason": "auto",
+      "sidebarItem": {
+        "data": {
+          "tab": {
+            "savedURL": "https://example.com/orphan-arch",
+            "savedTitle": "Orphan Archived"
+          }
+        }
+      },
+      "archivedAt": 825000000,
+      "source": { "space": { "_0": "space-gone" } }
+    },
+    "a4",
+    {
+      "reason": "auto",
+      "sidebarItem": {
+        "data": {
+          "tab": {
+            "savedURL": "https://example.com/arch-1",
+            "savedTitle": "Archived One (newer)"
+          }
+        }
+      },
+      "archivedAt": 826000000,
+      "source": { "space": { "_0": "space-work" } }
+    },
+    "a5",
+    {
+      "reason": "manual",
+      "sidebarItem": {
+        "data": {
+          "tab": {
+            "savedURL": "https://example.com/closed-by-user",
+            "savedTitle": "Closed by user"
+          }
+        }
+      },
+      "archivedAt": 827000000,
+      "source": { "space": { "_0": "space-work" } }
+    }
+  ]
+}
