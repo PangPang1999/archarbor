@@ -5,48 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ArcHarbor — get your Arc data back</title>
 <meta name="description" content="Arc stopped working on December 22, 2026. ArcHarbor reads the Spaces, pinned tabs, favorites, history and saved passwords Arc left on your disk and turns them into bookmarks any browser can import. Local, open source, free.">
-<style>
-  :root { color-scheme: light dark; --fg: #1b1f24; --muted: #5b6470; --bg: #ffffff; --soft: #f4f6f8; --line: #e2e6ea; --accent: #1f5fd0; --accent-fg: #ffffff; --warn-bg: #fff7e0; --warn-line: #e6c96a; }
-  @media (prefers-color-scheme: dark) { :root { --fg: #e8eaed; --muted: #9aa3ad; --bg: #14171b; --soft: #1c2026; --line: #2a2f36; --accent: #7aa6ff; --accent-fg: #0e1116; --warn-bg: #2a2410; --warn-line: #7a6620; } }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; }
-  a { color: var(--accent); }
-  code, pre { font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  code { background: var(--soft); padding: .1em .35em; border-radius: 4px; }
-  pre { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
-  pre code { background: none; padding: 0; }
-  .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
-  header { padding: 3.5rem 0 2.5rem; border-bottom: 1px solid var(--line); }
-  h1 { font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .75rem; }
-  h1 span { color: var(--accent); }
-  .lede { font-size: 1.15rem; color: var(--muted); margin: 0 0 2rem; max-width: 38rem; }
-  .buttons { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
-  .btn { display: inline-block; padding: .7rem 1.1rem; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid var(--accent); }
-  .btn.primary { background: var(--accent); color: var(--accent-fg); }
-  .btn.secondary { color: var(--accent); }
-  .fine { font-size: .85rem; color: var(--muted); margin-top: .9rem; }
-  section { padding: 2.5rem 0; border-bottom: 1px solid var(--line); }
-  h2 { font-size: 1.45rem; letter-spacing: -.01em; margin: 0 0 1rem; }
-  h3 { font-size: 1.05rem; margin: 1.5rem 0 .5rem; }
-  p { margin: 0 0 1rem; }
-  ol.steps { padding-left: 1.3rem; margin: 0; }
-  ol.steps > li { margin-bottom: 1.5rem; padding-left: .35rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; padding: 0; list-style: none; }
-  .grid li { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; }
-  .grid b { display: block; margin-bottom: .2rem; }
-  .grid small { color: var(--muted); }
-  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
-  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; }
-  td code { white-space: nowrap; }
-  .note { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: .85rem 1rem; margin: 1rem 0; }
-  ul.plain { padding-left: 1.2rem; margin: 0 0 1rem; }
-  footer { padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
-  details { border-bottom: 1px solid var(--line); padding: .8rem 0; }
-  details summary { cursor: pointer; font-weight: 600; }
-  details p { margin: .6rem 0 0; color: var(--muted); }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
@@ -93,7 +52,7 @@
       <li><b>It is a tool that reads a file full of everywhere you have been, so it is built to stay put.</b> It opens Arc's files and writes to the folder you choose. That is the whole of it. The page you use it from exists only on <code>127.0.0.1</code> and only answers to the link the program printed — each run has its own random key — because that page can export saved passwords.</li>
       <li><b>Open source, MIT.</b> The whole program is a dozen small files. <a href="https://github.com/PangPang1999/archarbor/blob/main/src/parse.ts">The parser</a> is the part that touches your data; read it.</li>
       <li><b>Arc's own files are never modified.</b> The history and password databases are read from a throwaway copy.</li>
-      <li><b>It has no network permission.</b> This build cannot open a connection even if it wanted to. When paid licences arrive, the one exception will be the licence check: the key you bought, sent to the store — never a link, a title or a Space name.</li>
+      <li><b>It cannot reach the internet.</b> The program's network permission covers <code>127.0.0.1</code> only — the page on your own computer — and that is a property of the build, written in the open repository (<code>--allow-net</code> in <code>deno.json</code>), not a promise. When paid licences arrive, one address will be added for the licence check: the key you bought, sent to the store — never a link, a title or a Space name.</li>
       <li><b>Check the download.</b> Every release ships <code>SHA256SUMS.txt</code>.</li>
       <li><b>Bug reports cannot leak your data.</b> <code>archarbor doctor</code> prints field names and counts only: never a Space name, a link or a page title.</li>
     </ul>
@@ -115,7 +74,9 @@
 </main>
 
 <footer>
-  <div class="wrap">ArcHarbor is MIT-licensed open source. It is not affiliated with, endorsed by, or supported by The Browser Company. Arc is their name; your data is yours.</div>
+  <div class="wrap">
+    <nav><a href="./">Home</a><a href="terms.html">Terms</a><a href="refunds.html">Refund policy</a><a href="privacy.html">Privacy</a></nav>
+    ArcHarbor is MIT-licensed open source. It is not affiliated with, endorsed by, or supported by The Browser Company. Arc is their name; your data is yours.</div>
 </footer>
 </body>
 </html>
