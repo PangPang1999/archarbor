@@ -213,6 +213,22 @@ function childrenOf(
   return out;
 }
 
+/**
+ * Last resort when the layout is not the one we know: every link in the file,
+ * in file order, without folders. Better than sending someone away empty-handed.
+ */
+function salvageTabs(items: ItemIndex): ArcNode[] {
+  const seen = new Set<string>();
+  const out: ArcNode[] = [];
+  for (const { obj } of items.order) {
+    const tab = tabOf(obj);
+    if (!tab || seen.has(tab.url)) continue;
+    seen.add(tab.url);
+    out.push({ kind: "tab", ...tab, source: "pinned" });
+  }
+  return out;
+}
+
 /** `containerIDs` alternates a label ("pinned" / "unpinned", bare or wrapped) with an id. */
 function spaceContainers(space: Obj): { pinned: string[]; unpinned: string[] } {
   const out = { pinned: [] as string[], unpinned: [] as string[] };
@@ -425,8 +441,28 @@ export function parseArc(
     });
   }
 
+  // No Space yielded anything: the layout differs from every shape we know of. Salvage.
+  let salvageMode = false;
+  if (!spaces.some((s) => s.children.length > 0)) {
+    const salvaged = salvageTabs(items);
+    if (salvaged.length > 0) {
+      salvageMode = true;
+      warnings.push(
+        "This layout is not one Harbor recognises. Every link in the file was recovered in file order, without folders. Please run `harbor doctor` and report it.",
+      );
+      spaces.push({
+        id: "recovered",
+        title: "Recovered links",
+        profile: "salvage",
+        children: salvaged,
+      });
+    }
+  }
+
   // Favorites (Arc calls them "top apps"): one list per profile, matched back to spaces.
-  const topIds: unknown[] = Array.isArray(main.topAppsContainerIDs)
+  const topIds: unknown[] = salvageMode
+    ? []
+    : Array.isArray(main.topAppsContainerIDs)
     ? main.topAppsContainerIDs
     : Array.isArray(main.topAppContainerIDs)
     ? main.topAppContainerIDs

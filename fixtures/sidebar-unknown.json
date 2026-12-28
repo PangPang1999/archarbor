@@ -1,0 +1,39 @@
+{
+  "sidebar": {
+    "containers": [
+      {
+        "spaces": ["s1", { "title": "Somewhere", "someUnknownField": ["x1"] }],
+        "items": [
+          "x1",
+          {
+            "weirdShape": true,
+            "data": {
+              "tab": {
+                "savedURL": "https://example.edu/one",
+                "savedTitle": "Edu One"
+              }
+            }
+          },
+          "x2",
+          {
+            "data": {
+              "tab": {
+                "savedURL": "https://example.edu/two",
+                "savedTitle": "Edu Two"
+              }
+            }
+          },
+          "x3",
+          {
+            "data": {
+              "tab": {
+                "savedURL": "https://example.edu/one",
+                "savedTitle": "Edu One again"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

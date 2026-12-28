@@ -170,6 +170,8 @@ try {
   const legacy = join(tmp, "legacy");
   await buildProfile(current, "sidebar-current.json", true);
   await buildProfile(legacy, "sidebar-legacy.json", false);
+  const unknown = join(tmp, "unknown");
+  await buildProfile(unknown, "sidebar-unknown.json", false);
   const out = join(tmp, "out");
 
   console.log("\n# scan");
@@ -398,6 +400,29 @@ try {
       ),
   );
   check("no archive file is fine", !existsSync(join(legacyOut, "history")));
+
+  console.log("\n# export (unrecognised layout)");
+  const unknownOut = join(tmp, "unknown-out");
+  const unk = await run(["export", "--arc-dir", unknown, "--out", unknownOut]);
+  const recovered = join(
+    unknownOut,
+    "bookmarks/per-space/01-recovered-links.html",
+  );
+  check(
+    "unknown layout still recovers every link, deduplicated, in file order",
+    unk.code === 0 && existsSync(recovered) &&
+      read(recovered).includes("Edu One") &&
+      !read(recovered).includes("Edu One again") &&
+      read(recovered).indexOf("example.edu/one") <
+        read(recovered).indexOf("example.edu/two"),
+    unk.out + unk.err,
+  );
+  check(
+    "unknown layout warns and points at doctor",
+    unk.err.includes("not one Harbor recognises") &&
+      unk.err.includes("harbor doctor"),
+    unk.err,
+  );
 
   console.log("\n# serve");
   {
