@@ -19,6 +19,11 @@ function join(...parts: string[]): string {
   return Deno.build.os === "windows" ? parts.join("\\") : parts.join("/");
 }
 
+/** The home folder, read from the environment so the binary needs no system-info permission. */
+export function homeDir(): string {
+  return Deno.env.get("HOME") ?? Deno.env.get("USERPROFILE") ?? Deno.cwd();
+}
+
 /** Where Arc kept its data on this OS. Windows installs are packaged, hence the glob-like prefix. */
 export function defaultRoots(): string[] {
   if (Deno.build.os === "windows") {

@@ -425,48 +425,58 @@ try {
     unk.err,
   );
 
-  console.log("\n# serve");
+  console.log("\n# local page");
+  // Started the way a user starts it: no command at all, as a double-click would.
   {
     const bin = Deno.env.get("ARCHARBOR_BIN");
-    const server = new Deno.Command(bin ?? "deno", {
-      args: bin ? ["serve", "--arc-dir", current, "--port", "0"] : [
-        "run",
-        "-A",
-        join(ROOT, "src/main.ts"),
-        "serve",
-        "--arc-dir",
-        current,
-        "--port",
-        "0",
-      ],
+    const args = ["--arc-dir", current, "--port", "0"];
+    const local = new Deno.Command(bin ?? "deno", {
+      args: bin ? args : ["run", "-A", join(ROOT, "src/main.ts"), ...args],
+      env: { ARCHARBOR_NO_OPEN: "1" },
       stdout: "piped",
       stderr: "inherit",
-    });
-    const process = server.spawn();
-    const reader = process.stdout.getReader();
+    }).spawn();
+    const reader = local.stdout.getReader();
     let banner = "";
-    while (!/http:\/\/127\.0\.0\.1:\d+/.test(banner)) {
+    while (!/\/\?t=[0-9a-f]{32}/.test(banner)) {
       const { value, done } = await reader.read();
       if (done) break;
       banner += new TextDecoder().decode(value);
     }
-    const url = banner.match(/http:\/\/127\.0\.0\.1:(\d+)/);
-    check("prints the local URL", url !== null, banner);
-    if (url) {
-      const base = `http://127.0.0.1:${url[1]}`;
-      const home = await fetch(base + "/");
+    const link = banner.match(
+      /http:\/\/127\.0\.0\.1:(\d+)\/\?t=([0-9a-f]{32})/,
+    );
+    check(
+      "no command opens the page and prints a tokenised link",
+      link !== null,
+      banner,
+    );
+    if (link) {
+      const base = `http://127.0.0.1:${link[1]}`;
+      const t = `?t=${link[2]}`;
+      check(
+        "requests without the token are refused",
+        (await fetch(base + "/")).status === 403,
+      );
+      check(
+        "downloads without the token are refused",
+        (await fetch(base + "/dl/tabs.csv")).status === 403,
+      );
+      const home = await fetch(base + "/" + t);
       const homeText = await home.text();
       check(
-        "home page lists spaces",
+        "home page lists spaces and carries the export form",
         home.status === 200 && homeText.includes("Your Arc data") &&
-          homeText.includes("💼 Work"),
+          homeText.includes("💼 Work") &&
+          homeText.includes(`action="/export${t}"`) &&
+          homeText.includes("arc-backup"),
       );
-      const space = await fetch(base + "/dl/space/space-work.html");
+      const space = await fetch(base + "/dl/space/space-work.html" + t);
       check(
         "per-space download",
         space.status === 200 && (await space.text()).includes("Alpha"),
       );
-      const csvResp = await fetch(base + "/dl/tabs.csv");
+      const csvResp = await fetch(base + "/dl/tabs.csv" + t);
       check(
         "CSV download",
         (await csvResp.text()).startsWith(
@@ -475,11 +485,33 @@ try {
       );
       check(
         "unknown path is 404",
-        (await fetch(base + "/dl/nope")).status === 404,
+        (await fetch(base + "/dl/nope" + t)).status === 404,
       );
+      const uiOut = join(tmp, "ui-export");
+      const done = await fetch(base + "/export" + t, {
+        method: "POST",
+        body: new URLSearchParams({ out: uiOut }),
+      });
+      const doneText = await done.text();
+      check(
+        "the export button writes the files",
+        done.status === 200 && doneText.includes("Export done") &&
+          existsSync(join(uiOut, "bookmarks/all-spaces.html")) &&
+          existsSync(join(uiOut, "history/Default/history.csv")),
+        doneText,
+      );
+      check(
+        "passwords stay out unless the box is ticked",
+        !existsSync(join(uiOut, "passwords")),
+      );
+      const missing = await fetch(base + "/export" + t, {
+        method: "POST",
+        body: new URLSearchParams({ out: "" }),
+      });
+      check("export without a folder is refused", missing.status === 400);
     }
-    process.kill();
-    await process.status;
+    local.kill();
+    await local.status;
   }
 
   console.log("\n# doctor");

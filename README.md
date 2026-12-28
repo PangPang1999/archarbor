@@ -63,10 +63,19 @@ let it through by hand, once:
 
 ## Use
 
+Run it with no command — that is what a double-click does. A page opens on your
+computer (printed in the terminal, opened in your browser) that lists every
+Space and has one **Export** button:
+
+```sh
+archarbor          # local page: browse each Space, export with one click
+```
+
+The command line does the same, and more:
+
 ```sh
 archarbor scan     # what is left on this machine; writes nothing
 archarbor export   # writes ./arc-export-<timestamp>/
-archarbor serve    # http://127.0.0.1:7373 — browse and download per Space
 archarbor doctor   # field names and counts only; paste it in a bug report
 ```
 
@@ -114,11 +123,14 @@ does not attempt.
 
 ## Privacy
 
-ArcHarbor reads Arc's files and writes to the output folder. That is all.
-`serve` binds to `127.0.0.1` only — the sidebar lists everything you ever had
-open, so it never leaves the machine. Databases (`History`, `Login Data`) are
-opened from a throwaway copy; Arc's originals are never written to. `doctor`
-prints field names and counts, never a Space name, link or title.
+ArcHarbor reads Arc's files and writes to the output folder. That is all. The
+local page binds to `127.0.0.1` only, and answers only to the link the terminal
+printed: each run has a random token in its URL, and requests without it — or
+with any other Host — are refused. That matters because the page can export
+saved passwords. The sidebar lists everything you ever had open, so it never
+leaves the machine. Databases (`History`, `Login Data`) are opened from a
+throwaway copy; Arc's originals are never written to. `doctor` prints field
+names and counts, never a Space name, link or title.
 
 ## How it reads Arc
 
@@ -144,9 +156,9 @@ Be clear-eyed about what has and has not been checked:
 - **Verified** — `deno task smoke` assembles a fake Arc profile from `fixtures/`
   (all three shapes, nested folders, favorites, archive, a real encrypted
   `Login Data` SQLite file, a `History` file) and runs the CLI end to end
-  against it: 56 checks covering every output file, the `serve` page, `doctor`
-  and the error paths. It passes against the source and against the compiled
-  macOS binaries.
+  against it: 61 checks covering every output file, the local page (including
+  that it refuses requests without the token), `doctor` and the error paths. It
+  passes against the source and against the compiled macOS binaries.
 - **Not verified** — a real Arc profile. The fixtures are modelled on public
   parsers, not on a live machine. If your export looks wrong, run
   `archarbor doctor` and open an issue with its output: it lists field names and

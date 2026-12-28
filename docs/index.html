@@ -66,15 +66,12 @@
   <section id="how">
     <h2>Three steps</h2>
     <ol class="steps">
-      <li><b>Download and look at what is there.</b> Open Terminal in the folder you downloaded to (macOS), or click the address bar in that folder, type <code>cmd</code> and press Enter (Windows). Then run:
-        <pre><code>./archarbor scan</code></pre>
-        It prints how many Spaces, links and profiles it found. It writes nothing.</li>
-      <li><b>Export.</b>
-        <pre><code>./archarbor export --out ~/Desktop/arc-backup</code></pre>
-        On Windows: <code>.\archarbor-x86_64-pc-windows-msvc.exe export --out %USERPROFILE%\Desktop\arc-backup</code>. To browse your Spaces before deciding what to keep, run <code>./archarbor serve</code> and open the address it prints.</li>
+      <li><b>Run it.</b> On macOS, double-click <code>archarbor</code> in Finder, or run <code>./archarbor</code> in Terminal. On Windows, double-click the <code>.exe</code>. A page opens in your browser — on your computer only — listing every Space with its links.</li>
+      <li><b>Click Export.</b> Pick a folder (Desktop is suggested), tick the box if you also want saved passwords (macOS), and press <b>Export</b>. Leave the terminal window open until you are done.</li>
       <li><b>Import.</b> In your new browser's bookmark manager, import the files in <code>bookmarks/</code>. Chrome and Safari take only the first folder of a file, so import the <code>per-space/</code> files one at a time there. Firefox, Zen and Vivaldi take <code>all-spaces.html</code> in one go.</li>
     </ol>
-    <div class="note"><b>First launch is blocked.</b> The binaries are not signed. On macOS, open <em>System Settings → Privacy &amp; Security</em> and click <b>Open Anyway</b>, or run <code>xattr -d com.apple.quarantine ./archarbor</code>. On Windows, click <b>More info → Run anyway</b>. It is a command-line program, so you do this once.</div>
+    <p class="fine">Prefer the command line? <code>archarbor scan</code> reports what is there, <code>archarbor export</code> writes the files, <code>archarbor doctor</code> produces a bug report that contains none of your links. <code>archarbor --help</code> lists the rest.</p>
+    <div class="note"><b>First launch is blocked.</b> The binaries are not signed. On macOS, open <em>System Settings → Privacy &amp; Security</em> and click <b>Open Anyway</b>, then run it again; or run <code>xattr -d com.apple.quarantine ./archarbor</code>. On Windows, click <b>More info → Run anyway</b>. You do this once.</div>
   </section>
 
   <section id="what">
@@ -85,7 +82,7 @@
       <li><b>Favorites</b><small>The row of sites you kept above the pinned tabs.</small></li>
       <li><b>Auto-archived tabs</b><small>Everything Arc tidied away, grouped by month.</small></li>
       <li><b>Browsing history</b><small>Per profile, most visited first.</small></li>
-      <li><b>Saved passwords</b><small>macOS only, with <code>--passwords</code>, as a CSV every major browser imports.</small></li>
+      <li><b>Saved passwords</b><small>macOS only: tick one box, or pass <code>--passwords</code>. A CSV every major browser imports.</small></li>
     </ul>
     <p style="margin-top:1rem">Also in the folder: a flat CSV, a readable Markdown file, the full tree as JSON, and a summary. Not recovered: Easels and Boosts (Arc kept only an ID for them on disk) and cookies.</p>
   </section>
@@ -93,7 +90,7 @@
   <section id="trust">
     <h2>Why you can trust it with your data</h2>
     <ul class="plain">
-      <li><b>It is a tool that reads a file full of everywhere you have been, so it is built to stay put.</b> It opens Arc's files and writes to the folder you name. That is the whole of it. The only network socket it ever opens is <code>serve</code>, bound to <code>127.0.0.1</code>.</li>
+      <li><b>It is a tool that reads a file full of everywhere you have been, so it is built to stay put.</b> It opens Arc's files and writes to the folder you choose. That is the whole of it. The page you use it from exists only on <code>127.0.0.1</code> and only answers to the link the program printed — each run has its own random key — because that page can export saved passwords.</li>
       <li><b>Open source, MIT.</b> The whole program is a dozen small files. <a href="https://github.com/PangPang1999/archarbor/blob/main/src/parse.ts">The parser</a> is the part that touches your data; read it.</li>
       <li><b>Arc's own files are never modified.</b> The history and password databases are read from a throwaway copy.</li>
       <li><b>Check the download.</b> Every release ships <code>SHA256SUMS.txt</code>.</li>

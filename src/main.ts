@@ -1,6 +1,6 @@
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { defaultRoots, locate } from "./detect.ts";
+import { defaultRoots, homeDir, locate } from "./detect.ts";
 import { exportAll } from "./export_all.ts";
 import { DoctorInput, renderDoctor } from "./doctor.ts";
 import { describeShape, parseArc, UnrecognizedSidebarError } from "./parse.ts";
@@ -15,23 +15,24 @@ const DEFAULT_PORT = 7373;
 const USAGE = `ArcHarbor ${VERSION} — get your Arc browser data out, locally.
 
 USAGE
+  archarbor        [--arc-dir DIR] [--port N] [--include-manual-archive]
   archarbor scan    [--arc-dir DIR]
   archarbor export  [--arc-dir DIR] [--out DIR] [--passwords] [--include-manual-archive]
-  archarbor serve   [--arc-dir DIR] [--port N]
   archarbor doctor  [--arc-dir DIR]
 
 COMMANDS
-  scan    Report what is left of Arc on this computer. Writes nothing.
-  doctor  Describe Arc's files by field names and counts, for bug reports. Reveals no links.
-  export  Write bookmarks (one HTML per space), CSV, Markdown, JSON and history.
-  serve   Open a local page to browse and download each space.
+  (none)   Open a local page in your browser: browse each Space and export with one
+           click. This is what a double-click runs.
+  scan     Report what is left of Arc on this computer. Writes nothing.
+  export   Write bookmarks (one HTML per space), CSV, Markdown, JSON and history.
+  doctor   Describe Arc's files by field names and counts, for bug reports. Reveals no links.
 
 OPTIONS
   --arc-dir DIR              Folder holding StorableSidebar.json.
   --out DIR                  Export destination. Default: ./arc-export-<timestamp>
   --passwords                Also export saved passwords (macOS Keychain).
   --include-manual-archive   Also include tabs you closed yourself.
-  --port N                   Port for serve. Default: ${DEFAULT_PORT}
+  --port N                   Port for the local page. Default: ${DEFAULT_PORT}
   -h, --help                 Show this help.
   -V, --version              Show the version.
 
@@ -154,9 +155,32 @@ function stamp(): string {
     .replace("T", "-");
 }
 
+/** A double-clicked run starts in an unhelpful folder, so offer the Desktop. */
+function defaultExportDir(): string {
+  const home = homeDir();
+  const desktop = join(home, "Desktop");
+  return join(existsSync(desktop) ? desktop : home, "arc-backup");
+}
+
+/** Hand the tokenised URL to the system browser; if that is impossible the URL is still printed. */
+function openInBrowser(url: string): void {
+  const os = Deno.build.os;
+  const [program, args] = os === "darwin"
+    ? ["open", [url]]
+    : os === "windows"
+    ? ["cmd", ["/c", "start", "", url]]
+    : ["xdg-open", [url]];
+  try {
+    new Deno.Command(program, { args, stdout: "null", stderr: "null" }).spawn();
+  } catch {
+    // No desktop session, or the run permission was declined: the printed URL still works.
+  }
+}
+
 async function main(argv: string[]): Promise<number> {
-  const [command, ...rest] = argv;
-  if (command === undefined || command === "-h" || command === "--help") {
+  let command: string | undefined = argv[0];
+  let rest = argv.slice(1);
+  if (command === "-h" || command === "--help") {
     console.log(USAGE);
     return 0;
   }
@@ -164,8 +188,15 @@ async function main(argv: string[]): Promise<number> {
     console.log(VERSION);
     return 0;
   }
+  // Options without a command (`archarbor --port 0`) mean the local page, same as no arguments.
+  if (command?.startsWith("-")) {
+    rest = [command, ...rest];
+    command = undefined;
+  }
+  const wantsPage = command === undefined || command === "ui" ||
+    command === "serve";
   if (
-    command !== "scan" && command !== "export" && command !== "serve" &&
+    !wantsPage && command !== "scan" && command !== "export" &&
     command !== "doctor"
   ) {
     console.error(`Unknown command: ${command}\n\n${USAGE}`);
@@ -200,11 +231,15 @@ async function main(argv: string[]): Promise<number> {
 
   if (command === "scan") return 0;
 
-  if (command === "serve") {
-    const port = serveUi(location, tree, new Date(), options.port);
-    console.log(
-      `\nOpen http://127.0.0.1:${port} in a browser. Press Ctrl+C to stop.`,
-    );
+  if (wantsPage) {
+    const { port, url } = serveUi(location, tree, new Date(), {
+      port: options.port,
+      defaultOutDir: defaultExportDir(),
+    });
+    console.log(`\nThis page exists only on your computer: ${url}`);
+    console.log("Leave this window open. Press Ctrl+C when you are done.");
+    if (Deno.env.get("ARCHARBOR_NO_OPEN") !== "1") openInBrowser(url);
+    else console.log(`(port ${port})`);
     return 0;
   }
 
