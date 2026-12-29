@@ -473,6 +473,10 @@ try {
           homeText.includes(`action="/export${t}"`) &&
           homeText.includes("arc-backup"),
       );
+      check(
+        "home page says nothing about paying or licences",
+        !/paid|licen[cs]e|unlock/i.test(homeText),
+      );
       const space = await fetch(base + "/dl/space/space-work.html" + t);
       check(
         "per-space download",
@@ -557,20 +561,8 @@ try {
     docNone.code === 1 && /not found/.test(docNone.out),
   );
 
-  console.log("\n# license (beta: everything is free)");
-  const lic = await run(["license"]);
-  check(
-    "license: free during beta",
-    lic.code === 0 && lic.out.includes("Everything is free"),
-    lic.out + lic.err,
-  );
-  const unl = await run(["unlock", "--key", "SOME-KEY-1234"]);
-  check(
-    "unlock: nothing to unlock during beta",
-    unl.code === 0 && unl.out.includes("Nothing to unlock"),
-    unl.out + unl.err,
-  );
-  const noKey = await run(
+  console.log("\n# free: no paid tier, no licence");
+  const free = await run(
     [
       "export",
       "--arc-dir",
@@ -583,10 +575,33 @@ try {
     { ARCHARBOR_SAFE_STORAGE_PASSWORD: SECRET },
   );
   check(
-    "--passwords still works while free",
-    noKey.code === 0 &&
+    "--passwords exports without any key",
+    free.code === 0 &&
       existsSync(join(tmp, "pw-free/passwords/Default/passwords.csv")),
-    noKey.out + noKey.err,
+    free.out + free.err,
+  );
+  const former = await run(["unlock", "--key", "SOME-KEY-1234"]);
+  check(
+    "unlock is no longer a command",
+    former.code === 2 && former.err.includes("Unknown command"),
+    former.out + former.err,
+  );
+  const former2 = await run(["license"]);
+  check(
+    "license is no longer a command",
+    former2.code === 2 && former2.err.includes("Unknown command"),
+    former2.out + former2.err,
+  );
+  const keyOpt = await run(["scan", "--arc-dir", current, "--key", "K"]);
+  check(
+    "--key is no longer an option",
+    keyOpt.code === 2 && keyOpt.err.includes("Unknown option: --key"),
+    keyOpt.out + keyOpt.err,
+  );
+  const help = await run(["--help"]);
+  check(
+    "help mentions no paid feature, licence or unlock",
+    help.code === 0 && !/paid|licen[cs]e|unlock/i.test(help.out),
   );
 
   console.log("\n# errors");

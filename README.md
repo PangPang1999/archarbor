@@ -1,8 +1,8 @@
 # ArcHarbor
 
 **Get your Arc browser data back — Spaces, folders, pinned tabs, favorites and
-auto-archived tabs — as bookmarks any browser can import. Runs locally. Uploads
-nothing.**
+auto-archived tabs — as bookmarks any browser can import. Free and open source.
+Runs locally. Uploads nothing.**
 
 Arc was sunset on December 22, 2026. The Browser Company's own export is a flat
 list of links without titles, and the app no longer signs in. The data is still
@@ -77,8 +77,6 @@ The command line does the same, and more:
 archarbor scan     # what is left on this machine; writes nothing
 archarbor export   # writes ./arc-export-<timestamp>/
 archarbor doctor   # field names and counts only; paste it in a bug report
-archarbor license  # does this computer have a license
-archarbor unlock --key KEY   # after buying one: check it with the store, remember it
 ```
 
 Options: `--out DIR`, `--passwords`, `--include-manual-archive`, `--arc-dir DIR`
@@ -136,10 +134,7 @@ names and counts, never a Space name, link or title.
 
 The binaries' network permission covers the loopback interface only, for the
 local page (`--allow-net=127.0.0.1,localhost` in `deno.json`): this build cannot
-open a connection to the internet. When a licence store is connected, its one
-address will be added to that list and named in the release notes, and the only
-connection the program makes will be the licence check: the key and a public
-organisation id, never a link, title or Space name.
+open a connection to the internet — and nothing in it would want to.
 
 ## How it reads Arc
 
@@ -165,7 +160,7 @@ Be clear-eyed about what has and has not been checked:
 - **Verified** — `deno task smoke` assembles a fake Arc profile from `fixtures/`
   (all three shapes, nested folders, favorites, archive, a real encrypted
   `Login Data` SQLite file, a `History` file) and runs the CLI end to end
-  against it: 65 checks covering every output file, the local page (including
+  against it: 68 checks covering every output file, the local page (including
   that it refuses requests without the token), `doctor` and the error paths. It
   passes against the source and against the compiled macOS binaries.
 - **Verified** — what the binaries may reach. `deno task package` ends by
@@ -183,15 +178,10 @@ Be clear-eyed about what has and has not been checked:
 
 ## Price
 
-Free while in beta. Later: a one-time US$9 to unlock password export. Everything
-else stays free, and the source stays open under MIT. The check is a key that
-the binary sends to the store on `unlock`, and again after 30 days; a receipt is
-trusted offline for up to 90 days.
+Free. All of it, including password export. No licence key, no paid tier, no
+account. The source is open under MIT.
 
-On the website:
-[terms of service](https://pangpang1999.github.io/archarbor/terms.html), the
-[refund policy](https://pangpang1999.github.io/archarbor/refunds.html) (14 days,
-no questions asked) and the
+The website has a
 [privacy policy](https://pangpang1999.github.io/archarbor/privacy.html).
 
 ## Develop

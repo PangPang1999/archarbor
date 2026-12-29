@@ -52,7 +52,7 @@
       <li><b>It is a tool that reads a file full of everywhere you have been, so it is built to stay put.</b> It opens Arc's files and writes to the folder you choose. That is the whole of it. The page you use it from exists only on <code>127.0.0.1</code> and only answers to the link the program printed — each run has its own random key — because that page can export saved passwords.</li>
       <li><b>Open source, MIT.</b> The whole program is a dozen small files. <a href="https://github.com/PangPang1999/archarbor/blob/main/src/parse.ts">The parser</a> is the part that touches your data; read it.</li>
       <li><b>Arc's own files are never modified.</b> The history and password databases are read from a throwaway copy.</li>
-      <li><b>It cannot reach the internet.</b> The program's network permission covers <code>127.0.0.1</code> only — the page on your own computer — and that is a property of the build, written in the open repository (<code>--allow-net</code> in <code>deno.json</code>), not a promise. When paid licences arrive, one address will be added for the licence check: the key you bought, sent to the store — never a link, a title or a Space name.</li>
+      <li><b>It cannot reach the internet.</b> The program's network permission covers <code>127.0.0.1</code> only — the page on your own computer — and that is a property of the build, written in the open repository (<code>--allow-net</code> in <code>deno.json</code>), not a promise. Nothing in the program would want to, either.</li>
       <li><b>Check the download.</b> Every release ships <code>SHA256SUMS.txt</code>.</li>
       <li><b>Bug reports cannot leak your data.</b> <code>archarbor doctor</code> prints field names and counts only: never a Space name, a link or a page title.</li>
     </ul>
@@ -61,7 +61,7 @@
   <section id="status">
     <h2>Where it stands</h2>
     <p>ArcHarbor is a beta, built in the week after the shutdown. It is tested end to end against sample Arc files that follow the layouts three public parsers describe. It has <em>not</em> yet been run on a wide range of real machines. If your export looks incomplete, run <code>archarbor doctor</code> and open an issue with what it prints. If Arc stored your data in a layout this build does not know, it still recovers every link it can find, in file order, instead of coming back empty.</p>
-    <p><b>Price.</b> Free while it is in beta. Later, a one-time US$9 unlocks password export. Everything else stays free, and the source stays open.</p>
+    <p><b>Price.</b> Free. All of it, including password export. No licence key, no account, no paid tier. The source is open under MIT.</p>
   </section>
 
   <section id="faq">
@@ -75,7 +75,7 @@
 
 <footer>
   <div class="wrap">
-    <nav><a href="./">Home</a><a href="terms.html">Terms</a><a href="refunds.html">Refund policy</a><a href="privacy.html">Privacy</a></nav>
+    <nav><a href="./">Home</a><a href="privacy.html">Privacy</a></nav>
     ArcHarbor is MIT-licensed open source. It is not affiliated with, endorsed by, or supported by The Browser Company. Arc is their name; your data is yours.</div>
 </footer>
 </body>

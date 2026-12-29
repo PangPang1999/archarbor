@@ -5,9 +5,7 @@ import { defaultRoots, homeDir, locate } from "./detect.ts";
 import { exportAll } from "./export_all.ts";
 import { DoctorInput, renderDoctor } from "./doctor.ts";
 import { describeShape, parseArc, UnrecognizedSidebarError } from "./parse.ts";
-import { checkLicense, maskKey, readReceipt, unlock } from "./license.ts";
 import { serveUi } from "./serve.ts";
-import { LICENSE_PROVIDER, STORE_URL } from "./store.ts";
 import { renderStats } from "./summary.ts";
 import type { ArcLocation } from "./detect.ts";
 import type { ArcTree } from "./types.ts";
@@ -23,8 +21,6 @@ USAGE
   archarbor scan     [--arc-dir DIR]
   archarbor export   [--arc-dir DIR] [--out DIR] [--passwords] [--include-manual-archive]
   archarbor doctor   [--arc-dir DIR]
-  archarbor unlock   --key KEY
-  archarbor license
 
 COMMANDS
   (none)    Open a local page in your browser: browse each Space and export with one
@@ -32,26 +28,22 @@ COMMANDS
   scan      Report what is left of Arc on this computer. Writes nothing.
   export    Write bookmarks (one HTML per space), CSV, Markdown, JSON and history.
   doctor    Describe Arc's files by field names and counts, for bug reports. Reveals no links.
-  unlock    Check a license key with the store and remember it. Only needed for --passwords.
-  license   Show whether this computer has a license.
 
 OPTIONS
   --arc-dir DIR              Folder holding StorableSidebar.json.
   --out DIR                  Export destination. Default: ./arc-export-<timestamp>
-  --passwords                Also export saved passwords (macOS Keychain). The paid feature.
+  --passwords                Also export saved passwords (macOS Keychain).
   --include-manual-archive   Also include tabs you closed yourself.
-  --key KEY                  License key, for unlock.
   --port N                   Port for the local page. Default: ${DEFAULT_PORT}
   -h, --help                 Show this help.
   -V, --version              Show the version.
 
 Arc was sunset on 2026-12-22. Its files stay on your disk; ArcHarbor reads them
-without launching Arc and never uploads anything.`;
+without launching Arc and never uploads anything. It is free, all of it.`;
 
 interface Options {
   arcDir?: string;
   out?: string;
-  key?: string;
   passwords: boolean;
   manualArchive: boolean;
   port: number;
@@ -69,7 +61,6 @@ function parseOptions(argv: string[]): Parsed {
     "--arc-dir": "value",
     "--out": "value",
     "--port": "value",
-    "--key": "value",
     "--passwords": "flag",
     "--include-manual-archive": "flag",
   };
@@ -93,7 +84,6 @@ function parseOptions(argv: string[]): Parsed {
     }
     if (name === "--arc-dir") options.arcDir = value;
     else if (name === "--out") options.out = value;
-    else if (name === "--key") options.key = value;
     else {
       const port = Number(value);
       if (!Number.isInteger(port) || port < 0 || port > 65535) {
@@ -189,81 +179,6 @@ function openInBrowser(url: string): void {
   }
 }
 
-/** What to tell someone who asked for the paid feature without a license. */
-function paidFeatureMessage(): string {
-  return [
-    "Exporting saved passwords is the one paid feature. Everything else is free.",
-    LICENSE_PROVIDER === null
-      ? "  It is free too while ArcHarbor is in beta."
-      : `  Buy a license (one time): ${STORE_URL ?? "the ArcHarbor store"}`,
-    "  Then run:                archarbor unlock --key YOUR_KEY",
-  ].join("\n");
-}
-
-function runUnlock(key: string | undefined): Promise<number> {
-  if (LICENSE_PROVIDER === null) {
-    console.log(
-      "Everything is free while ArcHarbor is in beta. Nothing to unlock yet.",
-    );
-    return Promise.resolve(0);
-  }
-  if (!key) {
-    console.error(`--key is required.\n\n${USAGE}`);
-    return Promise.resolve(2);
-  }
-  return unlock(LICENSE_PROVIDER, key.trim()).then((status) => {
-    if (status.unlocked) {
-      console.log("Unlocked. Thank you! Saved passwords can now be exported.");
-      return 0;
-    }
-    console.error(
-      `\nCould not unlock: ${
-        status.detail || "this key is not valid"
-      }.\n${paidFeatureMessage()}`,
-    );
-    return status.basis === "unreachable" ? 4 : 3;
-  });
-}
-
-function runLicense(): Promise<number> {
-  if (LICENSE_PROVIDER === null) {
-    console.log("Everything is free while ArcHarbor is in beta.");
-    return Promise.resolve(0);
-  }
-  const receipt = readReceipt();
-  if (!receipt) {
-    console.log("No license on this computer.");
-    console.log(paidFeatureMessage());
-    return Promise.resolve(1);
-  }
-  return checkLicense(LICENSE_PROVIDER).then((status) => {
-    if (status.unlocked) {
-      console.log(
-        `Licensed (${maskKey(receipt.key)}). Last checked ${
-          receipt.verifiedAt.slice(0, 10)
-        }.`,
-      );
-      return 0;
-    }
-    console.log(
-      `License ${maskKey(receipt.key)} is not valid (${status.basis}).`,
-    );
-    console.log(
-      "Run archarbor unlock --key YOUR_KEY again, or buy a new license.",
-    );
-    return 1;
-  });
-}
-
-/** The paid feature may run only with a license; in beta everything is free. */
-async function guardPaidFeature(): Promise<boolean> {
-  if (LICENSE_PROVIDER === null) return true;
-  const status = await checkLicense(LICENSE_PROVIDER);
-  if (status.unlocked) return true;
-  console.error(`\n${paidFeatureMessage()}`);
-  return false;
-}
-
 async function main(argv: string[]): Promise<number> {
   let command: string | undefined = argv[0];
   let rest = argv.slice(1);
@@ -284,7 +199,7 @@ async function main(argv: string[]): Promise<number> {
     command === "serve";
   if (
     !wantsPage && command !== "scan" && command !== "export" &&
-    command !== "doctor" && command !== "unlock" && command !== "license"
+    command !== "doctor"
   ) {
     console.error(`Unknown command: ${command}\n\n${USAGE}`);
     return 2;
@@ -295,8 +210,6 @@ async function main(argv: string[]): Promise<number> {
     return 2;
   }
   const options = parsed.options;
-  if (command === "unlock") return runUnlock(options.key);
-  if (command === "license") return runLicense();
 
   const location = locate(options.arcDir);
   if (command === "doctor") return runDoctor(location, options.arcDir);
@@ -324,8 +237,6 @@ async function main(argv: string[]): Promise<number> {
     const { port, url } = serveUi(location, tree, new Date(), {
       port: options.port,
       defaultOutDir: defaultExportDir(),
-      provider: LICENSE_PROVIDER,
-      storeUrl: STORE_URL,
     });
     console.log(`\nThis page exists only on your computer: ${url}`);
     console.log("Leave this window open. Press Ctrl+C when you are done.");
@@ -333,8 +244,6 @@ async function main(argv: string[]): Promise<number> {
     else console.log(`(port ${port})`);
     return 0;
   }
-
-  if (options.passwords && !(await guardPaidFeature())) return 3;
 
   const outDir = options.out ?? join(Deno.cwd(), `arc-export-${stamp()}`);
   const result = await exportAll(location, tree, {

@@ -18,8 +18,8 @@
 <main class="wrap">
   <section>
     <h2>The program</h2>
-    <p>ArcHarbor reads Arc's files from your disk and writes the export to a folder you choose. It has no analytics, no telemetry and no crash reporting. Its network permission covers <code>127.0.0.1</code> only — the page it opens on your own computer — so it cannot open a connection to the internet. That is a property of the build, written in the open repository as <code>--allow-net</code> in <code>deno.json</code>, not a promise.</p>
-    <p>Outside the export folder it writes one small file, and only after you enter a licence key: <code>~/.config/archarbor/license.json</code> (<code>%APPDATA%\archarbor\license.json</code> on Windows). It holds the key and the date it was last checked. Delete it whenever you like.</p>
+    <p>ArcHarbor reads Arc's files from your disk and writes the export to a folder you choose. It has no analytics, no telemetry and no crash reporting, and it is free, so there is no account and no licence check. Its network permission covers <code>127.0.0.1</code> only — the page it opens on your own computer — so it cannot open a connection to the internet. That is a property of the build, written in the open repository as <code>--allow-net</code> in <code>deno.json</code> and checked on every build, not a promise.</p>
+    <p>Outside the export folder it writes nothing.</p>
   </section>
 
   <section>
@@ -29,18 +29,8 @@
   </section>
 
   <section>
-    <h2>Licence checks</h2>
-    <p>Licences are not on sale yet. When they are, the program will make exactly one kind of request to the internet: asking the store whether a licence key is valid. That request carries the key and a public organisation ID — never a link, a page title, a Space name or anything else from your export. The address it goes to will be added to <code>deno.json</code> and named in that release's notes.</p>
-  </section>
-
-  <section>
     <h2>This website</h2>
     <p>These pages are static files on GitHub Pages. They set no cookies, load no third-party scripts and run no analytics. GitHub, as the host, records what any web server records — IP address, browser, time of request — under its own <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a>.</p>
-  </section>
-
-  <section>
-    <h2>The store</h2>
-    <p>When licences go on sale, payment will be handled by a company that acts as merchant of record: it is the legal seller, and its name is what appears on your card statement. It collects your email address and payment details and sends you the receipt. The developer never sees card details, and receives only your name, email address and what you bought — enough to help if something goes wrong and to issue refunds. The payment company's privacy policy is linked at checkout.</p>
   </section>
 
   <section>
@@ -50,14 +40,14 @@
 
   <section>
     <h2>Contact</h2>
-    <p>For an order, reply to your receipt email. For the program, <a href="https://github.com/PangPang1999/archarbor/issues">open an issue</a>.</p>
-    <p class="updated">Last updated: December 28, 2026.</p>
+    <p><a href="https://github.com/PangPang1999/archarbor/issues">Open an issue</a> on GitHub.</p>
+    <p class="updated">Last updated: December 29, 2026.</p>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <nav><a href="./">Home</a><a href="terms.html">Terms</a><a href="refunds.html">Refund policy</a><a href="privacy.html">Privacy</a></nav>
+    <nav><a href="./">Home</a><a href="privacy.html">Privacy</a></nav>
     ArcHarbor is MIT-licensed open source. It is not affiliated with, endorsed by, or supported by The Browser Company. Arc is their name; your data is yours.
   </div>
 </footer>

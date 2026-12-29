@@ -6,16 +6,12 @@ import { tabsCsv } from "./export/csv.ts";
 import { tabsMarkdown } from "./export/markdown.ts";
 import { slugify, uniqueStems } from "./export/slugs.ts";
 import { exportAll, type ExportResult } from "./export_all.ts";
-import { checkLicense, type LicenseProvider } from "./license.ts";
 import type { ArcNode, ArcTree } from "./types.ts";
 
 export interface ServeOptions {
   port: number;
   /** Where the page's export form sends files unless the user changes it. */
   defaultOutDir: string;
-  /** The store that sells licenses; `null` while everything is free. */
-  provider: LicenseProvider | null;
-  storeUrl: string | null;
 }
 
 const esc = (s: string) =>
@@ -88,7 +84,6 @@ function page(
   withToken: WithToken,
   opts: ServeOptions,
 ): string {
-  const paid = opts.provider !== null;
   const stems = uniqueStems(tree.spaces.map((s) => spaceLabel(s)));
   const sections = tree.spaces
     .map((space, i) => {
@@ -118,9 +113,7 @@ function page(
       esc(opts.defaultOutDir)
     }" spellcheck="false"></label>
   <label><input type="checkbox" name="passwords" value="1">
-    Also saved passwords (macOS only; written as plain-text CSV)${
-      paid ? " — the paid feature" : ""
-    }</label>
+    Also saved passwords (macOS only; written as plain-text CSV)</label>
   <button type="submit">Export</button>
 </form>
 <nav>
@@ -175,7 +168,6 @@ async function exportFromForm(
   location: ArcLocation,
   tree: ArcTree,
   withToken: WithToken,
-  opts: ServeOptions,
 ): Promise<Response> {
   const form = await req.formData();
   const passwords = form.get("passwords") === "1";
@@ -190,27 +182,6 @@ async function exportFromForm(
       ),
       400,
     );
-  }
-  if (passwords && opts.provider !== null) {
-    const status = await checkLicense(opts.provider);
-    if (!status.unlocked) {
-      const store = opts.storeUrl
-        ? `Buy a license (one time): <a href="${esc(opts.storeUrl)}">${
-          esc(opts.storeUrl)
-        }</a><br>`
-        : "";
-      return html(
-        shell(
-          "ArcHarbor — needs a license",
-          `<h1>Saved passwords need a license</h1>
-<p>Exporting saved passwords is the one paid feature; everything else is free.</p>
-<p>${store}Then run <code>archarbor unlock --key YOUR_KEY</code> and try again.</p>
-<p class="muted">${status.basis === "no-receipt" ? "" : esc(status.detail)}</p>
-<p><a href="${withToken("/")}">Back</a></p>`,
-        ),
-        402,
-      );
-    }
   }
   try {
     const result = await exportAll(location, tree, {
@@ -274,7 +245,7 @@ export function serveUi(
         return html(page(location, tree, withToken, opts));
       }
       if (path === "/export" && req.method === "POST") {
-        return exportFromForm(req, location, tree, withToken, opts);
+        return exportFromForm(req, location, tree, withToken);
       }
       if (req.method !== "GET") {
         return new Response("Method not allowed", { status: 405 });

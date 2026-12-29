@@ -7,8 +7,8 @@
  * the internet". This script is where that is checked, at the end of every
  * `deno task package`.
  *
- * The policy: loopback only, for the local page — plus the store's host, and
- * only once a store is set in src/store.ts.
+ * The policy: loopback only, for the local page. Nothing else, ever — ArcHarbor
+ * is free and has nothing to phone home about.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -74,23 +74,7 @@ function declaredInTasks(): Record<string, { net: string[]; run: string[] }> {
   return out;
 }
 
-/** The hosts a configured store lives on; empty while no store is set. */
-function storeHosts(): string[] {
-  const source = readFileSync("src/store.ts", "utf8");
-  const at = source.indexOf("export const LICENSE_PROVIDER");
-  if (at < 0) throw new Error("src/store.ts: LICENSE_PROVIDER not found");
-  // The statement is either `… = null;` or an object literal ending in `};`.
-  const end = source.indexOf("};", at);
-  const statement = source.slice(at, end < 0 ? at + 80 : end + 2);
-  if (/=\s*null;/.test(statement)) return [];
-  return [...statement.matchAll(/apiBase:\s*"https?:\/\/([^"/]+)/g)].map((m) =>
-    m[1]
-  );
-}
-
 const declared = declaredInTasks();
-const store = storeHosts();
-const allowed = [...LOOPBACK, ...store];
 let failures = 0;
 
 for (const name of readdirSync(dist).sort()) {
@@ -134,18 +118,8 @@ for (const name of readdirSync(dist).sort()) {
     );
   }
   for (const host of net) {
-    if (!allowed.includes(host)) {
-      fail(
-        `may reach ${host}, which is neither loopback nor the configured store`,
-      );
-    }
-  }
-  // The other half of the same mistake: a store is set, but the binary cannot reach it.
-  for (const host of store) {
-    if (!net.includes(host)) {
-      fail(
-        `the store is configured at ${host}, but this binary may not reach it`,
-      );
+    if (!LOOPBACK.includes(host)) {
+      fail(`may reach ${host}, which is not loopback`);
     }
   }
 }
@@ -155,7 +129,5 @@ if (failures > 0) {
   Deno.exit(1);
 }
 console.log(
-  store.length === 0
-    ? "permissions: ok — loopback only; no store is configured, so no binary may reach the internet"
-    : `permissions: ok — loopback plus the store (${store.join(", ")})`,
+  "permissions: ok — loopback only; no binary may reach the internet",
 );
